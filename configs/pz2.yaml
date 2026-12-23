@@ -1,0 +1,34 @@
+# PZ-2 «Сравнительная аналитика» — единственный источник чисел условия.
+# Скриншоты LMS: course_materials/pz2/Screenshot_93.jpg (задания 1-2), Screenshot_94.jpg (3-5).
+task:
+  baseline_cr: 0.13     # конверсия контрольной группы в оценке эффекта (13%)
+  target_cr: 0.15       # ожидаемая конверсия целевой группы (15%)
+  alpha: 0.05           # уровень значимости при расчёте required_n (power analysis)
+  power: 0.8            # мощность теста: 80% шанс заметить эффект, если он есть
+  ci_level: 0.95        # уровень доверительных интервалов для сегментов
+  decision_alpha: 0.05  # порог решения по p-value: отвергаем H0, если p < decision_alpha
+  digits: 3             # знаков после запятой в p-value (как печатает кейс: f'{pval:.3f}')
+
+# Данные кейса: pd.read_csv('data/ab_data.csv') из кейса → путь в materials.
+data:
+  path: "course_materials/pz2/data/ab_data.csv"
+  user_id: user_id
+  group: group
+  landing_page: landing_page
+  converted: converted
+  treatment_label: treatment    # целевая группа (новый дизайн)
+  control_label: control        # контрольная группа (старый дизайн)
+  new_page: new_page
+  old_page: old_page
+
+# Исполненная ячейка кейса: DataFrame.sample(..., random_state=22) — seed кейса.
+sampling:
+  random_state: 22
+
+# Политика чистки (задания кейса, порядок ячеек 23 → 31):
+#   1) подглядывания (целевая × старый дизайн, контрольная × новый) — удалить записи;
+#   2) пользователи с более чем одним сеансом В ОСТАВШИХСЯ данных — удалить их записи.
+# «Удалить их из данных» (MD ячейка 30) трактуется как удаление всех их записей —
+# как в источнике кейса (filter по isin), а не drop_duplicates(keep='first').
+cleaning:
+  dedup_mode: remove_all   # remove_all | keep_first (альтернатива для чувствительности)
