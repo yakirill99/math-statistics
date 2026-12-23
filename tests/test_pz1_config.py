@@ -6,7 +6,6 @@
 контрольного примера кейса, Монте-Карло покрытие с фиксированным seed).
 """
 
-import math
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +28,8 @@ def test_pz1_config_structure() -> None:
 
     task = cfg["task"]
     assert float(task["mu"]) == float(task["mu"])  # число, не строка/None
-    assert float(task["sigma2"]) > 0, "task.sigma2: дисперсия должна быть > 0"
+    assert float(task["sigma2"]) > 0, "task.sigma2: число условия должно быть > 0"
+    assert float(task["sigma"]) > 0, "task.sigma: σ для формулы должна быть > 0"
     assert int(task["n"]) >= 1, "task.n: размер выборки должен быть >= 1"
     assert 0.0 < float(task["p"]) < 1.0, "task.p: уровень доверия в (0; 1)"
     assert int(task["digits"]) >= 1
@@ -46,11 +46,12 @@ def test_pz1_config_structure() -> None:
 
 
 def test_solution_properties() -> None:
-    """Сквозной прогон: σ = √σ²; интервал симметричен, содержит μ и округляется."""
+    """Сквозной прогон: σ берётся из конфига (конвенция курса); интервал
+    симметричен, содержит μ и округляется до digits."""
     cfg = _pz1_config()
     solution = solve_task(cfg)
 
-    assert solution["sigma"] == pytest.approx(math.sqrt(float(cfg["task"]["sigma2"])))
+    assert solution["sigma"] == pytest.approx(float(cfg["task"]["sigma"]))
     assert solution["lower"] < solution["mu"] < solution["upper"]
     half = (solution["upper"] - solution["lower"]) / 2
     assert solution["mu"] - solution["lower"] == pytest.approx(half)
@@ -93,14 +94,14 @@ def test_monte_carlo_coverage_is_deterministic_and_correct() -> None:
     assert abs(checks_1["coverage"] - checks_1["coverage_expected"]) < 0.01
 
 
-def test_interval_scales_with_sqrt_of_given_variance() -> None:
-    """Если в конфиге удвоить σ² (σ вырастет в √2 раз), полуширина вырастет в √2 раз."""
+def test_interval_scales_with_sigma() -> None:
+    """Если в конфиге удвоить σ (конвенция курса), полуширина вырастет вдвое."""
     cfg = _pz1_config()
     solution = solve_task(cfg)
     half_original = (solution["upper"] - solution["lower"]) / 2
 
     cfg_scaled = {
-        "task": {**cfg["task"], "sigma2": float(cfg["task"]["sigma2"]) * 4},
+        "task": {**cfg["task"], "sigma": float(cfg["task"]["sigma"]) * 2},
         "template_example": cfg["template_example"],
         "monte_carlo": {"replications": 1000, "seed": 1},
         "demo_sample": cfg["demo_sample"],
