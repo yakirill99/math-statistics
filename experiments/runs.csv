@@ -1,1 +1,2 @@
-run_id,hw,seed,params,metric,value,notes
+run_id,pz,seed,params,metric,value,notes
+2026-12-23_pz1_task1,pz1,—,"mu=50; sigma2=9; n=500; p=0.95; digits=2",ci_interval,"49.74;50.26","вариант A; детерминировано; sigma=3; se=0.134164; z=1.959964; полуширина 0.262949; сверки: isf кейса, интеграл CDF (1.6e-15), Монте-Карло покрытие 0.9490 (seed 42), контрольный пример кейса 98.48,101.52 воспроизведён"
